@@ -1,29 +1,36 @@
 # Same Algorithms, Different Scientist
 
-Reproducibility package for *Same Algorithms, Different Scientist: Design Space Bias in AI Discovery*.
+**Can a model get different credit for choosing from the same algorithms?**
+Yes. Reordering or duplicating menu entries can change which behaviours a model
+chooses and even change the sign of its advantage over a fixed baseline.
+This does not establish a reliable reversal in model rankings.
 
-The study asks whether measured scientific credit changes when a policy menu is
-rewritten without changing its executable opportunities. The executable behavioural
-quotient groups written policies that produce the same query sets on fixed probes.
-This release compares model choices over those behaviours rather than menu entries.
+This is the **2 October 2026 offline replay snapshot** for *Same Algorithms,
+Different Scientist: Design Space Bias in AI Discovery* (AI4MetaScience,
+NeurIPS 2026). It covers selected results, not every analysis in the revised
+workshop paper. It contains no manuscript and is not an anonymous review package.
 
-## Scope of this release
+## What changed when only the order changed?
 
-Snapshot: 2 October 2026. Four offline replay suites check sampled protein-policy
-choices, confirmatory probability distributions, prompt-group sensitivity, and
-transport to an executable synthetic knapsack problem. Frozen choices, class
-mappings, utilities and expected numerical results are included. No model calls,
-credentials, GPU, model downloads or raw biological tables are needed.
+In the synthetic knapsack study, the same eight algorithms appeared in 24
+orders. Both models changed their choices across all six problem families.
 
-This is a public scientific artifact, not a certified anonymous review snapshot.
-It is a bounded replay package, not a complete implementation of an autonomous
-scientist or a reproduction of every analysis in the paper. Manuscripts and
-unpublished working drafts are intentionally not bundled.
+```text
+Median distance from the original choice distribution (0 to 1)
+Qwen2.5-0.5B-Instruct  ████████████                     0.291
+Qwen2.5-1.5B-Instruct  ███████████████████████████████  0.771
+```
 
-## Setup and reproduction
+Each value is the median across families of the within-family median total
+variation distance across orders. Zero means identical choice probabilities;
+one means no overlap. **A larger shift does not mean a better answer.**
+See the [frozen values](data/expected_results.json) and
+[knapsack check](src/replay_knapsack_transport.py).
 
-Use Python 3.11 or newer, with a version supported by the pinned NumPy dependency.
-From a clean checkout:
+## Quickstart
+
+Use Python 3.11 or newer with a version supported by the pinned NumPy release.
+From the repository root:
 
 ```bash
 python3 -m venv .venv
@@ -32,53 +39,37 @@ python -m pip install -r requirements.txt
 bash reproduce.sh
 ```
 
-Individual commands, from the repository root:
+After dependency installation the checks run offline. No model downloads,
+credentials or GPU are needed. The script verifies the manifest first, stops
+on failure and writes JSON reports to `outputs/`. A successful run ends with
+`All release checks passed.`
 
-```bash
-python src/verify_manifest.py
-python src/replay_sampled_choices.py
-python src/replay_confirmatory_choices.py
-python src/replay_prompt_groups.py
-python src/replay_knapsack_transport.py
-```
+## Four replay suites
 
-Each command fails with a nonzero exit code on a failed check. Machine-readable
-reports are written under `outputs/`; generated outputs are not committed.
+| Suite | What the check covers |
+| --- | --- |
+| [Sampled choices](src/replay_sampled_choices.py) | 8,088 scheduled records, including 31 unavailable responses; mean excess total variation about 0.367. |
+| [Confirmatory choices](src/replay_confirmatory_choices.py) | 1,176 frozen distribution cells and 35 numerical checks. |
+| [Prompt groups](src/replay_prompt_groups.py) | Shared prompts counted together rather than treating 12 landscapes as independent prompts. |
+| [Synthetic knapsack](src/replay_knapsack_transport.py) | Eight distinct behaviours, 24 permutations, six families and six criteria. |
 
-## Inputs and expected outputs
+To check a single suite, run `python src/verify_manifest.py` first, then
+`python` followed by its linked script path. The sampled **mean excess** is
+not the paper's **median distance**. Equivalence is assessed on fixed probes,
+not guaranteed for every input. The first three suites use archived records;
+they do not recreate the underlying experiments.
 
-All replay inputs are in `data/`. The sampled-choice data contain 8,088 scheduled
-records, including 31 unavailable responses represented as null selections. The
-suite checks 21–22 behavioural classes per protein landscape, a largest class of
-19 written policies, and mean excess total variation of approximately 0.367 over
-the replicate floor. This mean-excess statistic is not the paper's separately
-reported median total variation.
+The [default-duplication records](data/default_duplication/README.md) are
+for inspection only. Both model sizes failed both frozen criteria on the
+additional challenge. These results are not a fifth replay suite.
 
-The confirmatory replay checks 1,176 model/landscape/arm cells and 35 numerical
-comparisons. The prompt-group replay respects shared prompt groups rather than
-treating all 12 landscapes as independent prompts. The knapsack replay executes
-eight policies, validates 24 permutations across six families, and checks six
-transport criteria. Successful commands report PASS and zero failed checks.
+## Provenance and reuse
 
-Additional default-duplication results and constrained-choice records are retained
-under `data/default_duplication/` for inspection. These newer records include
-negative findings; the four replay suites do not reproduce that entire analysis.
+[Reproducibility contract](REPRODUCIBILITY.md) ·
+[Data provenance and exclusions](DATA_PROVENANCE.md) ·
+[File checksums](MANIFEST.sha256)
 
-See [REPRODUCIBILITY.md](REPRODUCIBILITY.md) for the measurement contracts and
-[DATA_PROVENANCE.md](DATA_PROVENANCE.md) for provenance and distribution boundaries.
-`MANIFEST.sha256` records all release files except itself.
-
-## Included and excluded
-
-Included: replay code, dependency pins, frozen study-generated numerical records,
-written policy menus, synthetic knapsack inputs, numerical expectations and hashes.
-
-Excluded: private reviews and correspondence, project-management records, author
-identifiers, development histories, manuscripts, credentials, upstream biological
-datasets, weights, caches and third-party source repositories. No personal
-conversations or model reasoning traces are distributed. Model/provider names and
-scientifically relevant revisions are retained for interpretability.
-
-The existing MIT license is retained for this software and its documentation.
-Upstream datasets and models remain governed by their respective terms. Public
-availability is not a claim of conference-review anonymity.
+The existing [MIT license](LICENSE) covers the software and associated
+documentation. Preserve the copyright and permission notices. Upstream
+datasets, models and services retain their own terms. No additional rights
+to data or third-party material are granted here.
